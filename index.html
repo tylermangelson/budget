@@ -3,80 +3,129 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Our Budget</title>
+<title>Mango Budget</title>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>
-:root{--bg:#eef1f6;--card:#fff;--ink:#14202e;--mute:#5d6b7c;--line:#dbe1ea;--accent:#1f5fbf;--on:#fff;--track:#e3e8f0;--over:#c93a26;--ok:#1d7a4f;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{--bg:#eef1f6;--card:#fff;--ink:#14202e;--mute:#5d6b7c;--line:#dbe1ea;--accent:#1f5fbf;--on:#fff;--track:#e3e8f0;--over:#c93a26;--ok:#1d7a4f;color-scheme:light;box-sizing:border-box}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1620;--card:#18222f;--ink:#e8edf4;--mute:#93a1b3;--line:#273445;--accent:#5b9bf0;--on:#0a1220;--track:#243142;--over:#ef7a66;--ok:#56c08a;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#0f1620;--card:#18222f;--ink:#e8edf4;--mute:#93a1b3;--line:#273445;--accent:#5b9bf0;--on:#0a1220;--track:#243142;--over:#ef7a66;--ok:#56c08a;color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
-main{max-width:560px;margin:0 auto;padding:16px 16px 100px}
-h1{font-size:1.35rem;margin:4px 0 12px;letter-spacing:-.01em}
-h2{font-size:1rem;margin:0 0 10px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
-.mnav{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
-.mnav b{font-size:1.1rem}
-.mnav button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:1.2rem}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+main{max-width:560px;margin:0 auto;padding:20px 16px 110px}
+h1{font-size:1.4rem;margin:4px 0 14px;letter-spacing:-.02em;font-weight:750}
+h2{font-size:.95rem;margin:0 0 12px;font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.mnav{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.mnav b{font-size:1rem;font-weight:700}
+.mnav button{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:1.2rem;line-height:1;cursor:pointer}
+.hero{text-align:center;padding:22px 18px 16px}
+.hero-label{font-size:.78rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.hero-amount{font-size:2.6rem;font-weight:800;letter-spacing:-.03em;line-height:1.1;margin:6px 0 2px}
+.hero-sub{color:var(--mute);font-size:.9rem;margin-bottom:16px}
+.hero-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;border-top:1px solid var(--line);padding-top:14px;text-align:left}
+.stat small{display:block;color:var(--mute);font-size:.78rem;font-weight:600;letter-spacing:.02em}
+.stat span{font-size:1.2rem;font-weight:750}
+.linklike{background:none;border:0;color:var(--accent);font:inherit;font-size:.8rem;font-weight:700;padding:0;margin-left:6px;cursor:pointer;vertical-align:middle}
+.details{margin-top:14px;text-align:left;border-top:1px solid var(--line);padding-top:10px}
+.details summary{color:var(--mute);font-size:.85rem;cursor:pointer;font-weight:600;list-style:none}
+.details summary::-webkit-details-marker{display:none}
+.details summary::after{content:" ▾";font-size:.75rem}
+.detail-row{display:flex;justify-content:space-between;padding:6px 0;font-size:.9rem}
+.detail-row span:last-child{font-weight:650}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.stat small{display:block;color:var(--mute);font-size:.8rem}
-.stat span{font-size:1.25rem;font-weight:650}
-.row{margin-bottom:14px}.row:last-child{margin-bottom:0}
-.rt{display:flex;justify-content:space-between;font-weight:600;margin-bottom:5px}
+.row{margin-bottom:16px}.row:last-child{margin-bottom:0}
+.rt{display:flex;justify-content:space-between;font-weight:600;margin-bottom:6px;font-size:.95rem}
 .sub{color:var(--mute);font-size:.82rem;margin-top:4px}
-.track{height:12px;border-radius:6px;background:var(--track);overflow:hidden}
-.fill{height:100%;background:var(--accent);border-radius:6px}
+.track{height:8px;border-radius:4px;background:var(--track);overflow:hidden}
+.fill{height:100%;background:var(--accent);border-radius:4px;transition:width .25s ease}
 .fill.over{background:var(--over)}
 .bad{color:var(--over)}.good{color:var(--ok)}
-label{display:block;font-size:.85rem;color:var(--mute);margin:12px 0 4px}
-input,select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit}
+label{display:block;font-size:.85rem;color:var(--mute);margin:16px 0 6px;font-weight:600}
+label:first-of-type{margin-top:14px}
+input,select{width:100%;height:48px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:16px}
+input[type="date"]{min-height:48px;display:block;width:100%;padding:12px 14px}
 input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.money{position:relative}
+.money>span{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--mute);font-weight:700;pointer-events:none;font-size:16px}
+.money input{padding-left:30px}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--track);padding:4px;border-radius:12px}
-.seg button{padding:10px;border:0;border-radius:9px;background:transparent;color:var(--ink);font:inherit;font-weight:600}
+.seg button{padding:10px;border:0;border-radius:9px;background:transparent;color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
 .seg button.on{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.15)}
-.primary{width:100%;margin-top:16px;padding:13px;border:0;border-radius:12px;background:var(--accent);color:var(--on);font:inherit;font-weight:700}
+.primary{width:100%;margin-top:18px;padding:13px;border:0;border-radius:14px;background:var(--accent);color:var(--on);font:inherit;font-weight:750;cursor:pointer;min-height:52px}
+.primary.big{margin:0 0 14px;font-size:1.05rem;box-shadow:0 4px 14px rgba(31,95,191,.22)}
+.as-pill{display:inline-flex;align-items:center;gap:6px;background:var(--track);padding:8px 12px;border-radius:999px;font-size:.88rem;margin-top:14px;color:var(--mute)}
+.as-pill b{color:var(--ink)}
+.tithe-box{background:var(--track);border-radius:12px;padding:12px 14px;margin-top:16px;font-size:.92rem;line-height:1.45}
+.tithe-box .t-row{display:flex;justify-content:space-between;padding:2px 0}
+.tithe-box .t-row span:last-child{font-weight:700}
 .msg{min-height:1.4em;margin-top:10px;font-size:.9rem}
-.item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.item{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
 .item:last-child{border-bottom:0}
 .item .l{flex:1;min-width:0}.item .l div:first-child{font-weight:600}
-.item .amt{font-weight:650}
-.del{border:1px solid var(--line);background:transparent;color:var(--mute);border-radius:8px;padding:6px 10px;font:inherit;font-size:.8rem}
+.item .amt{font-weight:700;white-space:nowrap}
+.del{border:1px solid var(--line);background:transparent;color:var(--mute);border-radius:8px;padding:6px 10px;font:inherit;font-size:.8rem;cursor:pointer;flex-shrink:0}
 .del.arm{color:var(--over);border-color:var(--over)}
 .empty{color:var(--mute);text-align:center;padding:18px 0}
-nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
-nav button{padding:14px 4px;border:0;background:transparent;color:var(--mute);font:inherit;font-size:.85rem;font-weight:600}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:10}
+nav .brand{display:none}
+nav .tabs{display:grid;grid-template-columns:repeat(3,1fr)}
+nav button{padding:14px 4px;border:0;background:transparent;color:var(--mute);font:inherit;font-size:.85rem;font-weight:600;cursor:pointer}
 nav button.on{color:var(--accent);box-shadow:inset 0 3px 0 var(--accent)}
+@media (min-width:760px){
+nav{top:0;bottom:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:0;border-bottom:1px solid var(--line);padding:0 16px 0 20px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+nav .brand{display:flex;align-items:center;font-weight:800;font-size:1.02rem;letter-spacing:-.01em;color:var(--ink);white-space:nowrap}
+nav .tabs{display:flex;gap:2px}
+nav button{padding:16px 18px;font-size:.9rem}
+nav button.on{box-shadow:inset 0 -3px 0 var(--accent)}
+main{max-width:620px;padding:84px 20px 48px}
+.brand-title{display:none}
+}
+#warn{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#warn[hidden]{display:none}
+#warn button{background:none;border:0;color:inherit;font-size:1.2rem;cursor:pointer;padding:4px}
+.backlink{background:none;border:0;color:var(--accent);font:inherit;font-weight:700;cursor:pointer;padding:0;margin-bottom:10px;font-size:.9rem}
 </style>
 </head>
 <body>
-<main><div id="warn" class="card bad" role="alert" hidden>Saving isn’t working in this browser, so your entries will be lost when you close this page.</div><div id="app"></div></main>
+<main><div id="warn" class="card bad" role="alert" hidden><span id="warnText"></span><button aria-label="Dismiss" onclick="document.getElementById('warn').hidden=true">×</button></div><div id="app"></div></main>
 <nav>
+<span class="brand">🥭 Mango Budget</span>
+<div class="tabs">
 <button data-v="dash" onclick="go('dash')">Dashboard</button>
-<button data-v="add" onclick="go('add')">Add</button>
 <button data-v="bud" onclick="go('bud')">Budgets</button>
 <button data-v="hist" onclick="go('hist')">History</button>
+</div>
 </nav>
 <script>
 const FIREBASE_CONFIG={apiKey:'AIzaSyBrDXLiBlAP2nu6eeC5SexK-JLPlXQmCGA',authDomain:'mangobudget.firebaseapp.com',projectId:'mangobudget',storageBucket:'mangobudget.firebasestorage.app',messagingSenderId:'319158534209',appId:'1:319158534209:web:5775315dca841e295a06c0'};
-const CATS=['Groceries','Gas','Eating out','Activities','Rent'];
+const CATS=['Housing','Groceries','Transportation','Food/drinks','Fun/extra','Savings'];
 const INC=['Paycheck','Marketplace','Grant','Gift'];
 const NOTITHE=['Grant','Gift'];
-const KEY='budget-v1';
-let S={people:['Tyler','Wife'],me:'',budgets:{},savings:0,expenses:[],income:[]};
-try{S.me=localStorage.getItem('budget-me')||''}catch(e){}
-function setMe(v){S.me=v;try{localStorage.setItem('budget-me',v)}catch(e){}}
+const CAT_MAP={'Rent':'Housing','Gas':'Transportation','Eating out':'Food/drinks','Activities':'Fun/extra'};
+let S={people:['Tyler','Wife'],budgets:{},expenses:[],income:[],accountMap:{}};
 let db,auth,user=null;
-function warn(t){const w=document.getElementById('warn');w.textContent=t;w.hidden=false}
-function saveSettings(){return db.doc('household/settings').set({people:S.people,budgets:S.budgets,savings:S.savings}).catch(e=>warn('Could not save. Check your connection and try again.'))}
+function warn(t){const w=document.getElementById('warn');document.getElementById('warnText').textContent=t;w.hidden=false}
+function saveSettings(){return db.doc('household/settings').set({people:S.people,budgets:S.budgets,accountMap:S.accountMap}).catch(e=>warn('Could not save. Check your connection and try again.'))}
 function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 let view='dash',month=today().slice(0,7),mode='expense',armed=null,flash='';
-const fmt=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(n);
+const fmt=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(n||0);
 const sum=a=>a.reduce((t,x)=>t+x.amount,0);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const titheFor=(amount,type)=>NOTITHE.includes(type)?0:Math.round(amount*10)/100;
+const normalizeCat=c=>CAT_MAP[c]||c;
+function currentPerson(){
+  if(!user||!user.email)return S.people[0]||'';
+  const email=user.email.toLowerCase().trim();
+  if(S.accountMap&&S.accountMap[email])return S.accountMap[email];
+  const prefix=email.split('@')[0].toLowerCase();
+  const match=S.people.find(p=>p.toLowerCase()===prefix||prefix.startsWith(p.toLowerCase()));
+  return match||'';
+}
 function go(v){view=v;armed=null;render()}
+function goAdd(m){mode=m||'expense';flash='';view='add';armed=null;render()}
 function shift(n){const[y,m]=month.split('-').map(Number);const d=new Date(y,m-1+n,1);month=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');render()}
 function mnav(){const[y,m]=month.split('-').map(Number);const l=new Date(y,m-1,1).toLocaleDateString('en-US',{month:'long',year:'numeric'});
 return `<div class="mnav"><button aria-label="Previous month" onclick="shift(-1)">‹</button><b>${l}</b><button aria-label="Next month" onclick="shift(1)">›</button></div>`}
@@ -84,74 +133,118 @@ return `<div class="mnav"><button aria-label="Previous month" onclick="shift(-1)
 function dash(){
 const inc=S.income.filter(i=>i.date.startsWith(month));
 const ex=S.expenses.filter(e=>e.date.startsWith(month));
-const tot=sum(inc),tithe=Math.round(sum(inc.filter(i=>!NOTITHE.includes(i.type)))*10)/100;
-const spent=sum(ex),setAside=tot>0?S.savings:0;
-const avail=tot-tithe-setAside-spent;
+const tot=sum(inc);
+const tithe=inc.reduce((t,i)=>t+titheFor(i.amount,i.type),0);
+const spent=sum(ex);
+const avail=tot-tithe-spent;
 const budgeted=CATS.reduce((t,c)=>t+(S.budgets[c]||0),0);
 const bars=CATS.map(c=>{
-const s=sum(ex.filter(e=>e.category===c)),L=S.budgets[c]||0,over=s>L;
+const s=sum(ex.filter(e=>normalizeCat(e.category)===c)),L=S.budgets[c]||0,over=s>L;
 const pct=L>0?Math.min(s/L*100,100):(s>0?100:0);
 const note=(L===0&&s===0)?'No limit set':(over?fmt(s-L)+' over':fmt(L-s)+' left');
 return `<div class="row"><div class="rt"><span>${c}</span><span class="${over?'bad':''}">${note}</span></div><div class="track"><div class="fill ${over?'over':''}" style="width:${pct}%"></div></div><div class="sub">${fmt(s)} of ${fmt(L)}</div></div>`}).join('');
-return `<h1>Our Budget</h1>${mnav()}
-<div class="card"><div class="grid">
-<div class="stat"><small>Income so far</small><span>${fmt(tot)}</span></div>
-<div class="stat"><small>Tithing (auto)</small><span>${fmt(tithe)}</span></div>
-<div class="stat"><small>Savings set aside</small><span>${fmt(setAside)}</span></div>
-<div class="stat"><small>Left to spend</small><span class="${avail<0?'bad':''}">${fmt(avail)}</span></div>
-</div><div class="sub">Category limits total ${fmt(budgeted)}. Spent so far: ${fmt(spent)}.${tot>0&&budgeted>tot-tithe-setAside?' Limits are higher than your income after tithing and savings.':''}</div></div>
+return `<h1 class="brand-title">Mango Budget</h1>${mnav()}
+<div class="card hero">
+<div class="hero-label">Left to spend</div>
+<div class="hero-amount ${avail<0?'bad':''}">${fmt(avail)}</div>
+<div class="hero-sub">${tot>0?`of ${fmt(tot)} income this month`:'Add income to get started'}</div>
+<div class="hero-grid">
+<div class="stat"><small>Income</small><span>${fmt(tot)}</span><button class="linklike" onclick="goAdd('income')">+ Add</button></div>
+<div class="stat"><small>Spent</small><span>${fmt(spent)}</span></div>
+</div>
+<details class="details"><summary>Details</summary>
+<div class="detail-row"><span>Tithing (10%)</span><span>${fmt(tithe)}</span></div>
+<div class="detail-row"><span>Category limits total</span><span>${fmt(budgeted)}</span></div>
+${tot>0&&budgeted>tot-tithe?`<div class="sub" style="margin-top:6px">Limits are higher than your income after tithing.</div>`:''}
+<div class="sub" style="margin-top:6px">Tithing is 10% of Paycheck &amp; Marketplace. Grants and gifts are left out.</div>
+</details>
+</div>
+<button class="primary big" onclick="goAdd('expense')">＋ Add Expense</button>
 <div class="card"><h2>Spent vs. limit</h2>${bars}</div>`}
 
 function add(){
-const people=S.people.map(p=>`<option ${p===S.me?'selected':''}>${esc(p)}</option>`).join('');
-const opts=(mode==='expense'?CATS:INC).map(o=>`<option value="${o}">${o}${o==='Eating out'?' (includes drinks and snacks)':''}</option>`).join('');
-return `<h1>Add</h1><div class="card">
+const person=currentPerson();
+const isSetup=!person;
+const opts=(mode==='expense'?CATS:INC).map(o=>`<option value="${esc(o)}">${esc(o)}</option>`).join('');
+const whoBlock=isSetup
+?`<label for="whoSetup">Who is this? (saved to your account)</label><select id="whoSetup">${S.people.map(p=>`<option>${esc(p)}</option>`).join('')}</select><div class="sub">We'll remember this for ${esc(user?user.email:'this account')} so you don't have to pick again.</div>`
+:`<div class="as-pill">Adding as <b>${esc(person)}</b></div>`;
+return `<button class="backlink" onclick="go('dash')">‹ Back to Dashboard</button><h1>${mode==='expense'?'Add Expense':'Add Income'}</h1><div class="card">
 <div class="seg"><button class="${mode==='expense'?'on':''}" onclick="setMode('expense')">Expense</button><button class="${mode==='income'?'on':''}" onclick="setMode('income')">Income</button></div>
-<label for="amt">Amount</label><input id="amt" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0.00">
-<label for="cat">${mode==='expense'?'Category':'Income type'}</label><select id="cat">${opts}</select>
+${whoBlock}
+<label for="amt">Amount</label><div class="money"><span>$</span><input id="amt" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0.00" oninput="updateTithe()"></div>
+<label for="cat">${mode==='expense'?'Category':'Income type'}</label><select id="cat" onchange="updateTithe()">${opts}</select>
 <label for="dt">Date</label><input id="dt" type="date" value="${today()}">
 ${mode==='expense'?'<label for="note">Note (optional)</label><input id="note" type="text" maxlength="80" placeholder="e.g. Costco run">':''}
-<label for="who">Entered by</label><select id="who" onchange="setMe(this.value)">${people}</select>
+${mode==='income'?'<div id="tithePreview" class="tithe-box"></div>':''}
 <button class="primary" onclick="addEntry()">${mode==='expense'?'Save expense':'Save income'}</button>
 <div id="msg" class="msg ${flash.startsWith('Enter')?'bad':'good'}" role="status">${flash}</div></div>`}
 function setMode(m){mode=m;flash='';render()}
-function showMsg(t,bad){const m=document.getElementById('msg');m.textContent=t;m.className='msg '+(bad?'bad':'good')}
+function showMsg(t,bad){const m=document.getElementById('msg');if(m){m.textContent=t;m.className='msg '+(bad?'bad':'good')}}
+function updateTithe(){
+  const box=document.getElementById('tithePreview');if(!box)return;
+  const amtEl=document.getElementById('amt'),catEl=document.getElementById('cat');
+  if(!amtEl||!catEl)return;
+  const amount=parseFloat(amtEl.value),type=catEl.value;
+  if(!isFinite(amount)||amount<=0){box.innerHTML='<span style="color:var(--mute)">Enter an amount to see tithing.</span>';return}
+  const tithe=titheFor(amount,type);
+  if(NOTITHE.includes(type)){box.innerHTML=`<div class="t-row"><span>Tithing on this income</span><span>$0.00</span></div><div class="sub">No tithing on ${esc(type)}s.</div>`}
+  else{box.innerHTML=`<div class="t-row"><span>Tithing (10% of ${esc(type)})</span><span>${fmt(tithe)}</span></div><div class="t-row"><span>You keep after tithing</span><span>${fmt(amount-tithe)}</span></div>`}
+}
 function addEntry(){
 const amount=parseFloat(document.getElementById('amt').value);
 const date=document.getElementById('dt').value;
 if(!isFinite(amount)||amount<=0)return showMsg('Enter an amount greater than zero.',true);
 if(amount>=1000000)return showMsg('Enter an amount under $1,000,000.',true);
 if(!date)return showMsg('Enter a date.',true);
-const who=document.getElementById('who').value,cat=document.getElementById('cat').value;
+let who=currentPerson();
+if(!who){
+  const sel=document.getElementById('whoSetup');
+  if(sel&&user&&user.email){who=sel.value;S.accountMap[user.email.toLowerCase().trim()]=who;saveSettings()}
+  else return showMsg('Please choose who is adding this.',true);
+}
+const cat=document.getElementById('cat').value;
 const id=uid(),amt=Math.round(amount*100)/100;
 const p=mode==='expense'?db.doc('expenses/'+id).set({date,amount:amt,category:cat,note:document.getElementById('note').value.trim(),who}):db.doc('income/'+id).set({date,amount:amt,type:cat,who});
 p.catch(e=>warn('Could not save that entry. Check your connection and try again.'));
-setMe(who);flash=(mode==='expense'?'Expense':'Income')+' saved.';month=date.slice(0,7);render()}
+if(mode==='income'){const t=titheFor(amt,cat);flash=NOTITHE.includes(cat)?'Income saved. No tithing on this type.':`Income saved. Tithing: ${fmt(t)}.`}
+else flash='Expense saved.';
+month=date.slice(0,7);render()}
 
 function bud(){
-const rows=CATS.map((c,i)=>`<label for="b${i}">${c}${c==='Eating out'?' (includes drinks and snacks)':''} (monthly limit)</label><input id="b${i}" type="number" inputmode="decimal" min="0" step="1" value="${S.budgets[c]||''}" placeholder="0" onchange="setBudget(${i},this.value)">`).join('');
+const rows=CATS.map((c,i)=>`<label for="b${i}">${c} (monthly limit)</label><div class="money"><span>$</span><input id="b${i}" type="number" inputmode="decimal" min="0" step="1" value="${S.budgets[c]||''}" placeholder="0" onchange="setBudget(${i},this.value)"></div>`).join('');
+const email=user?user.email:'';
+const mapped=email?(S.accountMap[email.toLowerCase().trim()]||''):'';
+const acctOpts=S.people.map(p=>`<option ${p===mapped?'selected':''}>${esc(p)}</option>`).join('');
 return `<h1>Budgets</h1><div class="card"><h2>Monthly limits</h2>${rows}
-<label for="sv">Savings set aside each month</label><input id="sv" type="number" inputmode="decimal" min="0" step="1" value="${S.savings||''}" placeholder="0" onchange="setSavings(this.value)">
-<div class="sub">Tithing is automatic: 10% of paychecks and Marketplace income. Grants and gifts are left out.</div></div>
+<div class="sub" style="margin-top:12px">Tithing is automatic: 10% of paychecks and Marketplace income. Grants and gifts are left out.</div></div>
 <div class="card"><h2>People</h2>
 <label for="p0">Person 1</label><input id="p0" type="text" maxlength="20" value="${esc(S.people[0])}" onchange="setPerson(0,this.value)">
-<label for="p1">Person 2</label><input id="p1" type="text" maxlength="20" value="${esc(S.people[1])}" onchange="setPerson(1,this.value)"><div style="margin-top:14px"><button class="del" onclick="auth.signOut()">Sign out</button></div></div>`}
+<label for="p1">Person 2</label><input id="p1" type="text" maxlength="20" value="${esc(S.people[1])}" onchange="setPerson(1,this.value)">
+<label for="acctMap">This account is</label><select id="acctMap" onchange="setAccountMap(this.value)"><option value="">— Not set —</option>${acctOpts}</select>
+<div class="sub">Signed in as ${esc(email)}. New entries will automatically use this name.</div>
+<div style="margin-top:14px"><button class="del" onclick="auth.signOut()">Sign out</button></div></div>`}
 function setBudget(i,v){const n=parseFloat(v);S.budgets[CATS[i]]=isFinite(n)&&n>0?n:0;saveSettings()}
-function setSavings(v){const n=parseFloat(v);S.savings=isFinite(n)&&n>0?n:0;saveSettings()}
+function setAccountMap(v){if(!user||!user.email)return;const email=user.email.toLowerCase().trim();if(v)S.accountMap[email]=v;else delete S.accountMap[email];saveSettings()}
 function setPerson(i,v){const old=S.people[i],nv=v.trim();if(!nv||nv===old||nv.toLowerCase()===S.people[1-i].toLowerCase()){document.getElementById('p'+i).value=old;return}
 const b=db.batch();
 S.expenses.forEach(x=>{if(x.who===old)b.update(db.doc('expenses/'+x.id),{who:nv})});
 S.income.forEach(x=>{if(x.who===old)b.update(db.doc('income/'+x.id),{who:nv})});
-S.people[i]=nv;if(S.me===old)setMe(nv);
-b.set(db.doc('household/settings'),{people:S.people,budgets:S.budgets,savings:S.savings});
+S.people[i]=nv;
+Object.keys(S.accountMap).forEach(k=>{if(S.accountMap[k]===old)S.accountMap[k]=nv});
+b.set(db.doc('household/settings'),{people:S.people,budgets:S.budgets,accountMap:S.accountMap});
 b.commit().catch(e=>warn('Could not rename. Try again.'))}
 
 function hist(){
 const all=[].concat(
-S.expenses.filter(e=>e.date.startsWith(month)).map(e=>({id:e.id,kind:'e',date:e.date,amount:e.amount,title:e.category,note:e.note,who:e.who})),
-S.income.filter(i=>i.date.startsWith(month)).map(i=>({id:i.id,kind:'i',date:i.date,amount:i.amount,title:i.type,note:'',who:i.who}))
+S.expenses.filter(e=>e.date.startsWith(month)).map(e=>({id:e.id,kind:'e',date:e.date,amount:e.amount,title:normalizeCat(e.category),note:e.note,who:e.who})),
+S.income.filter(i=>i.date.startsWith(month)).map(i=>({id:i.id,kind:'i',date:i.date,amount:i.amount,title:i.type,note:'',who:i.who,tithe:titheFor(i.amount,i.type)}))
 ).sort((a,b)=>b.date.localeCompare(a.date));
-const list=all.length?all.map(x=>`<div class="item"><div class="l"><div>${esc(x.title)}${x.note?' – '+esc(x.note):''}</div><div class="sub">${esc(x.who)}, ${x.date}</div></div><div class="amt ${x.kind==='i'?'good':''}">${x.kind==='i'?'+':''}${fmt(x.amount)}</div><button class="del ${armed===x.id?'arm':''}" onclick="del('${x.id}','${x.kind}')">${armed===x.id?'Confirm':'Delete'}</button></div>`).join(''):'<div class="empty">Nothing entered this month yet. Use Add to log your first expense.</div>';
+const list=all.length?all.map(x=>{
+  const sub=x.kind==='i'
+    ?`${esc(x.who)}, ${x.date} • Tithing ${fmt(x.tithe)}`
+    :`${esc(x.who)}, ${x.date}`;
+  return `<div class="item"><div class="l"><div>${esc(x.title)}${x.note?' – '+esc(x.note):''}</div><div class="sub">${sub}</div></div><div class="amt ${x.kind==='i'?'good':''}">${x.kind==='i'?'+':''}${fmt(x.amount)}</div><button class="del ${armed===x.id?'arm':''}" onclick="del('${x.id}','${x.kind}')">${armed===x.id?'Confirm':'Delete'}</button></div>`}).join(''):'<div class="empty">Nothing entered this month yet. Tap Add Expense on the Dashboard to log your first expense.</div>';
 return `<h1>History</h1>${mnav()}<div class="card">${list}</div>`}
 function del(id,k){if(armed!==id){armed=id;render();return}
 armed=null;db.doc((k==='e'?'expenses/':'income/')+id).delete().catch(e=>warn('Could not delete. Try again.'));render()}
@@ -160,8 +253,9 @@ function render(){
 document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
 document.querySelector('nav').style.display=user?'':'none';
 document.getElementById('app').innerHTML=!user?loginView():view==='dash'?dash():view==='add'?add():view==='bud'?bud():hist();
+if(view==='add'&&mode==='income')updateTithe();
 if(view!=='add')flash=''}
-function loginView(){return '<h1>Our Budget</h1><div class="card"><h2>Sign in</h2><label for="em">Email</label><input id="em" type="email" autocomplete="username"><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password"><button class="primary" onclick="signIn()">Sign in</button><div id="msg" class="msg bad" role="status"></div></div>'}
+function loginView(){return '<h1>Mango Budget</h1><div class="card"><h2>Sign in</h2><label for="em">Email</label><input id="em" type="email" autocomplete="username"><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password"><button class="primary" onclick="signIn()">Sign in</button><div id="msg" class="msg bad" role="status"></div></div>'}
 function signIn(){const e=document.getElementById('em').value.trim(),p=document.getElementById('pw').value;auth.signInWithEmailAndPassword(e,p).catch(()=>showMsg('That email or password didn\u2019t work.',true))}
 function live(){if(view==='dash'||view==='hist')render()}
 if(typeof firebase==='undefined'||FIREBASE_CONFIG.apiKey.startsWith('PASTE')){
@@ -173,9 +267,12 @@ let unsubs=[];
 auth.onAuthStateChanged(u=>{user=u;unsubs.forEach(f=>f());unsubs=[];
 if(u){
 const bad=e=>warn('Could not load data. Check your connection or sign-in.');
-unsubs.push(db.doc('household/settings').onSnapshot(s=>{if(s.exists){const d=s.data();S.people=d.people||S.people;S.budgets=d.budgets||{};S.savings=d.savings||0}live()},bad));
+unsubs.push(db.doc('household/settings').onSnapshot(s=>{if(s.exists){const d=s.data();S.people=d.people||S.people;S.budgets=d.budgets||{};S.accountMap=d.accountMap||{};
+if(d.savings&&!S.budgets['Savings'])S.budgets['Savings']=d.savings;
+Object.keys(CAT_MAP).forEach(old=>{if(S.budgets[old]&&!S.budgets[CAT_MAP[old]])S.budgets[CAT_MAP[old]]=S.budgets[old];delete S.budgets[old]})}live()},bad));
 unsubs.push(db.collection('expenses').onSnapshot(s=>{S.expenses=s.docs.map(d=>Object.assign({id:d.id},d.data()));live()},bad));
 unsubs.push(db.collection('income').onSnapshot(s=>{S.income=s.docs.map(d=>Object.assign({id:d.id},d.data()));live()},bad))}
+else{S.expenses=[];S.income=[];S.budgets={};S.accountMap={};S.people=['Tyler','Wife']}
 render()})}
 </script>
 </body>
