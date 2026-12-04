@@ -41,6 +41,16 @@ h2{font-size:.95rem;margin:0 0 12px;font-weight:700}
 .track{height:8px;border-radius:4px;background:var(--track);overflow:hidden}
 .fill{height:100%;background:var(--accent);border-radius:4px;transition:width .25s ease}
 .fill.over{background:var(--over)}
+.fill.paid{background:var(--ok)}
+.tithe-progress{padding-bottom:16px;margin-bottom:16px;border-bottom:1px solid var(--line)}
+.tithe-progress .rt span:last-child{color:var(--ok)}
+.tithe-checks{display:grid;gap:8px;margin-top:12px}
+.tithe-check{display:flex;align-items:flex-start;gap:10px;margin:0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);cursor:pointer;font-size:.9rem}
+.tithe-check input{width:20px;height:20px;min-height:20px;flex:0 0 20px;margin:1px 0 0;padding:0;accent-color:var(--ok)}
+.tithe-check span{flex:1;min-width:0}
+.tithe-check b{display:block;font-size:.9rem}
+.tithe-check small{display:block;color:var(--mute);font-size:.78rem;font-weight:500;margin-top:1px}
+.tithe-empty{color:var(--mute);font-size:.84rem;margin-top:10px}
 .bad{color:var(--over)}.good{color:var(--ok)}
 label{display:block;font-size:.85rem;color:var(--mute);margin:16px 0 6px;font-weight:600}
 label:first-of-type{margin-top:14px}
@@ -62,12 +72,10 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
 @media (max-width:759px){
 .add-row{grid-template-columns:1fr 1fr;gap:10px}
 .add-row button{font-size:1rem;padding:12px 8px}
+.seg button{min-height:52px;font-size:1rem}
 }
 .as-pill{display:inline-flex;align-items:center;gap:6px;background:var(--track);padding:8px 12px;border-radius:999px;font-size:.88rem;margin-top:14px;color:var(--mute)}
 .as-pill b{color:var(--ink)}
-.tithe-box{background:var(--track);border-radius:12px;padding:12px 14px;margin-top:16px;font-size:.92rem;line-height:1.45}
-.tithe-box .t-row{display:flex;justify-content:space-between;padding:2px 0}
-.tithe-box .t-row span:last-child{font-weight:700}
 .msg{min-height:1.4em;margin-top:10px;font-size:.9rem}
 .item{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
 .item:last-child{border-bottom:0}
@@ -112,10 +120,10 @@ const CATS=['Housing','Groceries','Transportation','Food/drinks','Fun/extra','Sa
 const INC=['Paycheck','Marketplace','Grant','Gift'];
 const NOTITHE=['Grant','Gift'];
 const CAT_MAP={'Rent':'Housing','Gas':'Transportation','Eating out':'Food/drinks','Activities':'Fun/extra'};
-let S={people:['Tyler','Wife'],budgets:{},expenses:[],income:[],accountMap:{}};
+let S={people:['Tyler','Wife'],budgets:{},expenses:[],income:[],accountMap:{},incomeSources:[]};
 let db,auth,user=null;
 function warn(t){const w=document.getElementById('warn');document.getElementById('warnText').textContent=t;w.hidden=false}
-function saveSettings(){return db.doc('household/settings').set({people:S.people,budgets:S.budgets,accountMap:S.accountMap}).catch(e=>warn('Could not save. Check your connection and try again.'))}
+function saveSettings(){return db.doc('household/settings').set({people:S.people,budgets:S.budgets,accountMap:S.accountMap,incomeSources:S.incomeSources||[]}).catch(e=>warn('Could not save. Check your connection and try again.'))}
 function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 let view='dash',month=today().slice(0,7),mode='expense',armed=null,flash='';
 const fmt=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(n||0);
@@ -142,10 +150,19 @@ function dash(){
 const inc=S.income.filter(i=>i.date.startsWith(month));
 const ex=S.expenses.filter(e=>e.date.startsWith(month));
 const tot=sum(inc);
-const tithe=inc.reduce((t,i)=>t+titheFor(i.amount,i.type),0);
-const spent=sum(ex);
-const avail=tot-tithe-spent;
+const titheOwed=inc.reduce((t,i)=>t+titheFor(i.amount,i.type),0);
+const tithePaid=inc.reduce((t,i)=>t+(i.tithePaid?titheFor(i.amount,i.type):0),0);
+const expenseSpent=sum(ex);
+const spent=expenseSpent+tithePaid;
+const avail=tot-expenseSpent-titheOwed;
 const budgeted=CATS.reduce((t,c)=>t+(S.budgets[c]||0),0);
+const tithePct=titheOwed>0?Math.min(tithePaid/titheOwed*100,100):0;
+const eligible=inc.filter(i=>titheFor(i.amount,i.type)>0).sort((a,b)=>b.date.localeCompare(a.date));
+const titheChecks=eligible.length?eligible.map(i=>{
+ const due=titheFor(i.amount,i.type),label=i.source||i.type;
+ return `<label class="tithe-check"><input type="checkbox" ${i.tithePaid?'checked':''} onchange="setTithePaid('${esc(i.id)}',this.checked)"><span><b>Paid ${fmt(due)} tithing?</b><small>${esc(label)} · ${i.date} · income ${fmt(i.amount)}</small></span></label>`
+}).join(''):'<div class="tithe-empty">Add a paycheck or Marketplace income to track tithing here.</div>';
+const titheRow=`<div class="tithe-progress"><div class="rt"><span>Tithing</span><span>${titheOwed>0?(tithePaid>=titheOwed?'Paid in full':fmt(titheOwed-tithePaid)+' left'):'No tithing due'}</span></div><div class="track"><div class="fill paid" style="width:${tithePct}%"></div></div><div class="sub">${fmt(tithePaid)} of ${fmt(titheOwed)} paid</div><div class="tithe-checks">${titheChecks}</div></div>`;
 const bars=CATS.map(c=>{
 const s=sum(ex.filter(e=>normalizeCat(e.category)===c)),L=S.budgets[c]||0,over=s>L;
 const pct=L>0?Math.min(s/L*100,100):(s>0?100:0);
@@ -161,14 +178,18 @@ return `<h1 class="brand-title">Mango Budget</h1>${mnav()}
 <div class="stat"><small>Spent</small><span>${fmt(spent)}</span></div>
 </div>
 <details class="details"><summary>Details</summary>
-<div class="detail-row"><span>Tithing (10%)</span><span>${fmt(tithe)}</span></div>
 <div class="detail-row"><span>Category limits total</span><span>${fmt(budgeted)}</span></div>
-${tot>0&&budgeted>tot-tithe?`<div class="sub" style="margin-top:6px">Limits are higher than your income after tithing.</div>`:''}
-<div class="sub" style="margin-top:6px">Tithing is 10% of Paycheck &amp; Marketplace. Grants and gifts are left out.</div>
+${tot>0&&budgeted>tot-titheOwed?`<div class="sub" style="margin-top:6px">Limits are higher than your income after tithing.</div>`:''}
 </details>
 </div>
 <div class="add-row"><button class="btn-income" onclick="goAdd('income')">＋ Income</button><button class="primary big" onclick="goAdd('expense')">＋ Expense</button></div>
-<div class="card"><h2>Spent vs. limit</h2>${bars}</div>`}
+<div class="card"><h2>Expenses</h2>${titheRow}${bars}</div>`}
+
+function setTithePaid(id,paid){
+ const item=S.income.find(i=>i.id===id);if(item)item.tithePaid=paid;
+ render();
+ db.doc('income/'+id).update({tithePaid:paid}).catch(()=>{if(item)item.tithePaid=!paid;render();warn('Could not update tithing. Try again.')})
+}
 
 function add(){
 const person=currentPerson();
@@ -177,28 +198,19 @@ const opts=(mode==='expense'?CATS:INC).map(o=>`<option value="${esc(o)}">${esc(o
 const whoBlock=isSetup
 ?`<label for="whoSetup">Who is this? (saved to your account)</label><select id="whoSetup">${S.people.map(p=>`<option>${esc(p)}</option>`).join('')}</select><div class="sub">We'll remember this for ${esc(user?user.email:'this account')} so you don't have to pick again.</div>`
 :`<div class="as-pill">Adding as <b>${esc(person)}</b></div>`;
+const srcOpts=(S.incomeSources||[]).map(s=>'<option value="'+esc(s)+'">').join('');
+const srcBlock='<label for="src">Where is it from? (optional)</label><input id="src" type="text" maxlength="40" list="srcList" placeholder="e.g. Acme Corp" autocomplete="off"><datalist id="srcList">'+srcOpts+'</datalist><div class="sub">Saved sources show up here next time.</div>';
 return `<button class="backlink" onclick="go('dash')">‹ Back to Dashboard</button><h1>${mode==='expense'?'Expense':'Income'}</h1><div class="card">
-<div class="seg"><button class="${mode==='expense'?'on':''}" onclick="setMode('expense')">Expense</button><button class="${mode==='income'?'on':''}" onclick="setMode('income')">Income</button></div>
+<div class="seg"><button class="${mode==='income'?'on':''}" onclick="setMode('income')">Income</button><button class="${mode==='expense'?'on':''}" onclick="setMode('expense')">Expense</button></div>
 ${whoBlock}
-<label for="amt">Amount</label><div class="money"><span>$</span><input id="amt" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0.00" oninput="updateTithe()"></div>
-<label for="cat">${mode==='expense'?'Category':'Income type'}</label><select id="cat" onchange="updateTithe()">${opts}</select>
+<label for="amt">Amount</label><div class="money"><span>$</span><input id="amt" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0.00"></div>
+<label for="cat">${mode==='expense'?'Category':'Income type'}</label><select id="cat">${opts}</select>
 <label for="dt">Date</label><input id="dt" type="date" value="${today()}">
-${mode==='expense'?'<label for="note">Note (optional)</label><input id="note" type="text" maxlength="80" placeholder="e.g. Costco run">':''}
-${mode==='income'?'<div id="tithePreview" class="tithe-box"></div>':''}
+${mode==='expense'?'<label for="note">Note (optional)</label><input id="note" type="text" maxlength="80" placeholder="e.g. Costco run">':srcBlock}
 <button class="primary" onclick="addEntry()">${mode==='expense'?'Save expense':'Save income'}</button>
 <div id="msg" class="msg ${flash.startsWith('Enter')?'bad':'good'}" role="status">${flash}</div></div>`}
 function setMode(m){mode=m;flash='';render()}
 function showMsg(t,bad){const m=document.getElementById('msg');if(m){m.textContent=t;m.className='msg '+(bad?'bad':'good')}}
-function updateTithe(){
-  const box=document.getElementById('tithePreview');if(!box)return;
-  const amtEl=document.getElementById('amt'),catEl=document.getElementById('cat');
-  if(!amtEl||!catEl)return;
-  const amount=parseFloat(amtEl.value),type=catEl.value;
-  if(!isFinite(amount)||amount<=0){box.innerHTML='<span style="color:var(--mute)">Enter an amount to see tithing.</span>';return}
-  const tithe=titheFor(amount,type);
-  if(NOTITHE.includes(type)){box.innerHTML=`<div class="t-row"><span>Tithing on this income</span><span>$0.00</span></div><div class="sub">No tithing on ${esc(type)}s.</div>`}
-  else{box.innerHTML=`<div class="t-row"><span>Tithing (10% of ${esc(type)})</span><span>${fmt(tithe)}</span></div><div class="t-row"><span>You keep after tithing</span><span>${fmt(amount-tithe)}</span></div>`}
-}
 function addEntry(){
 const amount=parseFloat(document.getElementById('amt').value);
 const date=document.getElementById('dt').value;
@@ -213,9 +225,12 @@ if(!who){
 }
 const cat=document.getElementById('cat').value;
 const id=uid(),amt=Math.round(amount*100)/100;
-const p=mode==='expense'?db.doc('expenses/'+id).set({date,amount:amt,category:cat,note:document.getElementById('note').value.trim(),who}):db.doc('income/'+id).set({date,amount:amt,type:cat,who});
-p.catch(e=>warn('Could not save that entry. Check your connection and try again.'));
-if(mode==='income'){const t=titheFor(amt,cat);flash=NOTITHE.includes(cat)?'Income saved. No tithing on this type.':`Income saved. Tithing: ${fmt(t)}.`}
+let source='';
+if(mode==='income'){const s=(document.getElementById('src').value||'').trim();if(s){source=s;if(!S.incomeSources)S.incomeSources=[];if(!S.incomeSources.includes(s)){S.incomeSources.push(s);saveSettings()}}}
+const savedMode=mode;
+const p=savedMode==='expense'?db.doc('expenses/'+id).set({date,amount:amt,category:cat,note:document.getElementById('note').value.trim(),who}):db.doc('income/'+id).set({date,amount:amt,type:cat,source,who,tithePaid:false});
+p.then(()=>{if(savedMode==='income'){view='dash';flash='';render()}}).catch(e=>warn('Could not save that entry. Check your connection and try again.'));
+if(savedMode==='income'){flash=NOTITHE.includes(cat)?'Income saved. No tithing is due on this type.':'Income saved. Mark tithing paid on the Dashboard when you pay it.'}
 else flash='Expense saved.';
 month=date.slice(0,7);render()}
 
@@ -224,8 +239,7 @@ const rows=CATS.map((c,i)=>`<label for="b${i}">${c} (monthly limit)</label><div 
 const email=user?user.email:'';
 const mapped=email?(S.accountMap[email.toLowerCase().trim()]||''):'';
 const acctOpts=S.people.map(p=>`<option ${p===mapped?'selected':''}>${esc(p)}</option>`).join('');
-return `<h1>Budgets</h1><div class="card"><h2>Monthly limits</h2>${rows}
-<div class="sub" style="margin-top:12px">Tithing is automatic: 10% of paychecks and Marketplace income. Grants and gifts are left out.</div></div>
+return `<h1>Budgets</h1><div class="card"><h2>Monthly limits</h2>${rows}</div>
 <div class="card"><h2>People</h2>
 <label for="p0">Person 1</label><input id="p0" type="text" maxlength="20" value="${esc(S.people[0])}" onchange="setPerson(0,this.value)">
 <label for="p1">Person 2</label><input id="p1" type="text" maxlength="20" value="${esc(S.people[1])}" onchange="setPerson(1,this.value)">
@@ -240,17 +254,17 @@ S.expenses.forEach(x=>{if(x.who===old)b.update(db.doc('expenses/'+x.id),{who:nv}
 S.income.forEach(x=>{if(x.who===old)b.update(db.doc('income/'+x.id),{who:nv})});
 S.people[i]=nv;
 Object.keys(S.accountMap).forEach(k=>{if(S.accountMap[k]===old)S.accountMap[k]=nv});
-b.set(db.doc('household/settings'),{people:S.people,budgets:S.budgets,accountMap:S.accountMap});
+b.set(db.doc('household/settings'),{people:S.people,budgets:S.budgets,accountMap:S.accountMap,incomeSources:S.incomeSources||[]});
 b.commit().catch(e=>warn('Could not rename. Try again.'))}
 
 function hist(){
 const all=[].concat(
 S.expenses.filter(e=>e.date.startsWith(month)).map(e=>({id:e.id,kind:'e',date:e.date,amount:e.amount,title:normalizeCat(e.category),note:e.note,who:e.who})),
-S.income.filter(i=>i.date.startsWith(month)).map(i=>({id:i.id,kind:'i',date:i.date,amount:i.amount,title:i.type,note:'',who:i.who,tithe:titheFor(i.amount,i.type)}))
+S.income.filter(i=>i.date.startsWith(month)).map(i=>({id:i.id,kind:'i',date:i.date,amount:i.amount,title:i.type,note:i.source||'',who:i.who,tithe:titheFor(i.amount,i.type),tithePaid:!!i.tithePaid}))
 ).sort((a,b)=>b.date.localeCompare(a.date));
 const list=all.length?all.map(x=>{
   const sub=x.kind==='i'
-    ?`${esc(x.who)}, ${x.date} • Tithing ${fmt(x.tithe)}`
+    ?`${esc(x.who)}, ${x.date}${x.tithe>0?(x.tithePaid?' • Tithing paid':' • Tithing not paid'):''}`
     :`${esc(x.who)}, ${x.date}`;
   return `<div class="item"><div class="l"><div>${esc(x.title)}${x.note?' – '+esc(x.note):''}</div><div class="sub">${sub}</div></div><div class="amt ${x.kind==='i'?'good':''}">${x.kind==='i'?'+':''}${fmt(x.amount)}</div><button class="del ${armed===x.id?'arm':''}" onclick="del('${x.id}','${x.kind}')">${armed===x.id?'Confirm':'Delete'}</button></div>`}).join(''):'<div class="empty">Nothing entered this month yet. Tap Expense on the Dashboard to log your first expense.</div>';
 return `<h1>History</h1>${mnav()}<div class="card">${list}</div>`}
@@ -261,7 +275,6 @@ function render(){
 document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
 document.querySelector('nav').style.display=user?'':'none';
 document.getElementById('app').innerHTML=!user?loginView():view==='dash'?dash():view==='add'?add():view==='bud'?bud():hist();
-if(view==='add'&&mode==='income')updateTithe();
 if(view!=='add')flash=''}
 function loginView(){return '<h1>Mango Budget</h1><div class="card"><h2>Sign in</h2><label for="em">Email</label><input id="em" type="email" autocomplete="username"><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password"><button class="primary" onclick="signIn()">Sign in</button><div id="msg" class="msg bad" role="status"></div></div>'}
 function signIn(){const e=document.getElementById('em').value.trim(),p=document.getElementById('pw').value;auth.signInWithEmailAndPassword(e,p).catch(()=>showMsg('That email or password didn\u2019t work.',true))}
@@ -275,12 +288,12 @@ let unsubs=[];
 auth.onAuthStateChanged(u=>{user=u;unsubs.forEach(f=>f());unsubs=[];
 if(u){
 const bad=e=>warn('Could not load data. Check your connection or sign-in.');
-unsubs.push(db.doc('household/settings').onSnapshot(s=>{if(s.exists){const d=s.data();S.people=d.people||S.people;S.budgets=d.budgets||{};S.accountMap=d.accountMap||{};
+unsubs.push(db.doc('household/settings').onSnapshot(s=>{if(s.exists){const d=s.data();S.people=d.people||S.people;S.budgets=d.budgets||{};S.accountMap=d.accountMap||{};S.incomeSources=d.incomeSources||[];
 if(d.savings&&!S.budgets['Savings'])S.budgets['Savings']=d.savings;
 Object.keys(CAT_MAP).forEach(old=>{if(S.budgets[old]&&!S.budgets[CAT_MAP[old]])S.budgets[CAT_MAP[old]]=S.budgets[old];delete S.budgets[old]})}live()},bad));
 unsubs.push(db.collection('expenses').onSnapshot(s=>{S.expenses=s.docs.map(d=>Object.assign({id:d.id},d.data()));live()},bad));
 unsubs.push(db.collection('income').onSnapshot(s=>{S.income=s.docs.map(d=>Object.assign({id:d.id},d.data()));live()},bad))}
-else{S.expenses=[];S.income=[];S.budgets={};S.accountMap={};S.people=['Tyler','Wife']}
+else{S.expenses=[];S.income=[];S.budgets={};S.accountMap={};S.incomeSources=[];S.people=['Tyler','Wife']}
 render()})}
 </script>
 </body>
