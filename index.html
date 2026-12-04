@@ -54,7 +54,10 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
 .seg button{padding:10px;border:0;border-radius:9px;background:transparent;color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
 .seg button.on{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.15)}
 .primary{width:100%;margin-top:18px;padding:13px;border:0;border-radius:14px;background:var(--accent);color:var(--on);font:inherit;font-weight:750;cursor:pointer;min-height:52px}
-.primary.big{margin:0 0 14px;font-size:1.05rem;box-shadow:0 4px 14px rgba(31,95,191,.22)}
+.primary.big{margin:0;font-size:1.05rem;box-shadow:0 4px 14px rgba(31,95,191,.22)}
+.add-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.add-row .primary{margin-top:0}
+.btn-income{width:100%;min-height:52px;border-radius:14px;border:1.5px solid var(--accent);background:var(--card);color:var(--accent);font:inherit;font-weight:750;font-size:1.05rem;cursor:pointer}
 .as-pill{display:inline-flex;align-items:center;gap:6px;background:var(--track);padding:8px 12px;border-radius:999px;font-size:.88rem;margin-top:14px;color:var(--mute)}
 .as-pill b{color:var(--ink)}
 .tithe-box{background:var(--track);border-radius:12px;padding:12px 14px;margin-top:16px;font-size:.92rem;line-height:1.45}
@@ -147,9 +150,9 @@ return `<h1 class="brand-title">Mango Budget</h1>${mnav()}
 <div class="card hero">
 <div class="hero-label">Left to spend</div>
 <div class="hero-amount ${avail<0?'bad':''}">${fmt(avail)}</div>
-<div class="hero-sub">${tot>0?`of ${fmt(tot)} income this month`:'Add income to get started'}</div>
+<div class="hero-sub">${tot>0?`of ${fmt(tot)} income this month`:'Tap Income to get started'}</div>
 <div class="hero-grid">
-<div class="stat"><small>Income</small><span>${fmt(tot)}</span><button class="linklike" onclick="goAdd('income')">+ Add</button></div>
+<div class="stat"><small>Income</small><span>${fmt(tot)}</span></div>
 <div class="stat"><small>Spent</small><span>${fmt(spent)}</span></div>
 </div>
 <details class="details"><summary>Details</summary>
@@ -159,7 +162,7 @@ ${tot>0&&budgeted>tot-tithe?`<div class="sub" style="margin-top:6px">Limits are 
 <div class="sub" style="margin-top:6px">Tithing is 10% of Paycheck &amp; Marketplace. Grants and gifts are left out.</div>
 </details>
 </div>
-<button class="primary big" onclick="goAdd('expense')">＋ Add Expense</button>
+<div class="add-row"><button class="primary big" onclick="goAdd('expense')">＋ Expense</button><button class="btn-income" onclick="goAdd('income')">＋ Income</button></div>
 <div class="card"><h2>Spent vs. limit</h2>${bars}</div>`}
 
 function add(){
@@ -169,7 +172,7 @@ const opts=(mode==='expense'?CATS:INC).map(o=>`<option value="${esc(o)}">${esc(o
 const whoBlock=isSetup
 ?`<label for="whoSetup">Who is this? (saved to your account)</label><select id="whoSetup">${S.people.map(p=>`<option>${esc(p)}</option>`).join('')}</select><div class="sub">We'll remember this for ${esc(user?user.email:'this account')} so you don't have to pick again.</div>`
 :`<div class="as-pill">Adding as <b>${esc(person)}</b></div>`;
-return `<button class="backlink" onclick="go('dash')">‹ Back to Dashboard</button><h1>${mode==='expense'?'Add Expense':'Add Income'}</h1><div class="card">
+return `<button class="backlink" onclick="go('dash')">‹ Back to Dashboard</button><h1>${mode==='expense'?'Expense':'Income'}</h1><div class="card">
 <div class="seg"><button class="${mode==='expense'?'on':''}" onclick="setMode('expense')">Expense</button><button class="${mode==='income'?'on':''}" onclick="setMode('income')">Income</button></div>
 ${whoBlock}
 <label for="amt">Amount</label><div class="money"><span>$</span><input id="amt" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0.00" oninput="updateTithe()"></div>
@@ -244,7 +247,7 @@ const list=all.length?all.map(x=>{
   const sub=x.kind==='i'
     ?`${esc(x.who)}, ${x.date} • Tithing ${fmt(x.tithe)}`
     :`${esc(x.who)}, ${x.date}`;
-  return `<div class="item"><div class="l"><div>${esc(x.title)}${x.note?' – '+esc(x.note):''}</div><div class="sub">${sub}</div></div><div class="amt ${x.kind==='i'?'good':''}">${x.kind==='i'?'+':''}${fmt(x.amount)}</div><button class="del ${armed===x.id?'arm':''}" onclick="del('${x.id}','${x.kind}')">${armed===x.id?'Confirm':'Delete'}</button></div>`}).join(''):'<div class="empty">Nothing entered this month yet. Tap Add Expense on the Dashboard to log your first expense.</div>';
+  return `<div class="item"><div class="l"><div>${esc(x.title)}${x.note?' – '+esc(x.note):''}</div><div class="sub">${sub}</div></div><div class="amt ${x.kind==='i'?'good':''}">${x.kind==='i'?'+':''}${fmt(x.amount)}</div><button class="del ${armed===x.id?'arm':''}" onclick="del('${x.id}','${x.kind}')">${armed===x.id?'Confirm':'Delete'}</button></div>`}).join(''):'<div class="empty">Nothing entered this month yet. Tap Expense on the Dashboard to log your first expense.</div>';
 return `<h1>History</h1>${mnav()}<div class="card">${list}</div>`}
 function del(id,k){if(armed!==id){armed=id;render();return}
 armed=null;db.doc((k==='e'?'expenses/':'income/')+id).delete().catch(e=>warn('Could not delete. Try again.'));render()}
